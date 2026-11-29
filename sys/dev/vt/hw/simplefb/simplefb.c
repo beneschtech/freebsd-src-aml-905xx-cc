@@ -129,7 +129,15 @@ vt_simplefb_node(phandle_t *nodep)
 		return (false);
 
 	for (node = OF_child(chosen); node != 0; node = OF_peer(node)) {
-		if (ofw_bus_node_is_compatible(node, "simple-framebuffer"))
+		/*
+		 * Device trees (e.g. Amlogic Meson GX) may carry several
+		 * simple-framebuffer placeholders that firmware never filled
+		 * in.  Skip disabled or incomplete ones so that a lower
+		 * priority driver such as vt_efifb can take the console.
+		 */
+		if (ofw_bus_node_is_compatible(node, "simple-framebuffer") &&
+		    ofw_bus_node_status_okay(node) &&
+		    OF_hasprop(node, "width") && OF_hasprop(node, "height"))
 			break;
 	}
 	if (node == 0)

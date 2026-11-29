@@ -1,0 +1,14 @@
+#
+# LEPOTATO -- GENERIC plus Amlogic Meson GX bring-up bits for the
+# Libre Computer AML-S905X-CC (Le Potato).
+#
+include		GENERIC
+ident		LEPOTATO
+
+device		uart_meson		# Amlogic Meson GX UART
+device		meson_mmc		# Amlogic Meson GX SD/eMMC
+
+# Print straight to the AO UART (debug header) from the very start of
+# the kernel, before any driver attaches.  Remove once boot is stable.
+options 	SOCDEV_PA=0xc8100000
+options 	EARLY_PRINTF=meson
