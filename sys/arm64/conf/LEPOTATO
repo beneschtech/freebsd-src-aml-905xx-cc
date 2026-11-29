@@ -7,6 +7,7 @@ ident		LEPOTATO
 
 device		uart_meson		# Amlogic Meson GX UART
 device		meson_mmc		# Amlogic Meson GX SD/eMMC
+device		meson_gxl_clkc		# Amlogic GXL clock controller
 
 # Print straight to the AO UART (debug header) from the very start of
 # the kernel, before any driver attaches.  Remove once boot is stable.
