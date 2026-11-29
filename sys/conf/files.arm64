@@ -549,8 +549,12 @@ arm64/intel/stratix10-soc-fpga-mgr.c		optional soc_intel_stratix10 fdt
 arm64/intel/stratix10-svc.c			optional soc_intel_stratix10 fdt
 
 # Amlogic
+arm64/amlogic/meson_reset.c			optional fdt meson_reset
 dev/clk/meson/meson_gxl_clkc.c			optional fdt meson_gxl_clkc \
 	compile-with "${NORMAL_C} -I$S/contrib/device-tree/include"
+arm64/amlogic/if_dwc_meson.c			optional fdt dwc meson_dwc
+arm64/amlogic/meson_gxl_mdio_mux.c		optional fdt meson_mdio_mux
+dev/mii/meson_gxlphy.c				optional fdt miibus meson_gxlphy
 
 # Annapurna
 arm/annapurna/alpine/alpine_ccu.c		optional al_ccu fdt
