@@ -637,7 +637,7 @@ static int
 meson_mmc_switch_vccq(device_t bus, device_t child)
 {
 	struct meson_mmc_softc *sc = device_get_softc(bus);
-	int uvolt;
+	int cur, uvolt;
 
 	switch (sc->host.ios.vccq) {
 	case vccq_180:
@@ -650,11 +650,33 @@ meson_mmc_switch_vccq(device_t bus, device_t child)
 		return (EINVAL);
 	}
 
-	/* No switchable I/O regulator (yet): only 3.3 V is possible. */
+	/* No I/O regulator described: assume the board's default 3.3 V. */
 	if (sc->helper.vqmmc_supply == NULL)
 		return (uvolt == 3300000 ? 0 : EOPNOTSUPP);
 
-	return (regulator_set_voltage(sc->helper.vqmmc_supply, uvolt, uvolt));
+	if (regulator_set_voltage(sc->helper.vqmmc_supply, uvolt, uvolt) == 0)
+		return (0);
+
+	/*
+	 * Fixed I/O supply.  On Le Potato the eMMC's vqmmc is VDDIO_BOOT,
+	 * hard-wired to 1.8 V.  The mmc layer asks for "3.3 V" for the
+	 * default and high-speed (SDR) timings, but eMMC devices run those
+	 * timings at 1.8 V I/O just as well, so accept the request as long
+	 * as the supply is at 1.8 V.  (SD cards need a real 3.3 V supply,
+	 * so this only helps eMMC.)
+	 */
+	if (regulator_get_voltage(sc->helper.vqmmc_supply, &cur) == 0) {
+		if (cur == uvolt)
+			return (0);
+		if (uvolt == 3300000 && cur == 1800000) {
+			if (bootverbose)
+				device_printf(sc->dev, "I/O supply fixed at "
+				    "1.8 V; using it for non-UHS timings\n");
+			return (0);
+		}
+	}
+
+	return (EOPNOTSUPP);
 }
 
 static int

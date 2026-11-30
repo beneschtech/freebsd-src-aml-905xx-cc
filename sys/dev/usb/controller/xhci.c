@@ -1919,19 +1919,30 @@ restart:
 
 			switch (temp->trb_type) {
 			case XHCI_TRB_TYPE_ISOCH:
-				dword = XHCI_TRB_3_CHAIN_BIT | XHCI_TRB_3_CYCLE_BIT |
-				    XHCI_TRB_3_TBC_SET(temp->tbc) |
-				    XHCI_TRB_3_TLBPC_SET(temp->tlbpc);
-				if (td != td_first) {
+				dword = XHCI_TRB_3_CHAIN_BIT | XHCI_TRB_3_CYCLE_BIT;
+				/*
+				 * Only the first TRB of an isochronous TD is
+				 * an Isoch TRB; the rest of the TD, e.g. when
+				 * a frame's buffer crosses a page boundary,
+				 * must be Normal TRBs (xHCI 1.2, 4.11.2.3).
+				 * Some controllers (Synopsys DWC3) otherwise
+				 * end the TD at the first TRB and report
+				 * babble when the packet does not fit in it.
+				 */
+				if (td != td_first || x != 0) {
 					dword |= XHCI_TRB_3_TYPE_SET(XHCI_TRB_TYPE_NORMAL);
 				} else if (temp->do_isoc_sync != 0) {
 					temp->do_isoc_sync = 0;
 					/* wait until "isoc_frame" */
 					dword |= XHCI_TRB_3_TYPE_SET(XHCI_TRB_TYPE_ISOCH) |
+					    XHCI_TRB_3_TBC_SET(temp->tbc) |
+					    XHCI_TRB_3_TLBPC_SET(temp->tlbpc) |
 					    XHCI_TRB_3_FRID_SET(temp->isoc_frame / 8);
 				} else {
 					/* start data transfer at next interval */
 					dword |= XHCI_TRB_3_TYPE_SET(XHCI_TRB_TYPE_ISOCH) |
+					    XHCI_TRB_3_TBC_SET(temp->tbc) |
+					    XHCI_TRB_3_TLBPC_SET(temp->tlbpc) |
 					    XHCI_TRB_3_ISO_SIA_BIT;
 				}
 				if (temp->direction == UE_DIR_IN)

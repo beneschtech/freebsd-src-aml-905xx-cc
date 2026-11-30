@@ -555,6 +555,8 @@ dev/clk/meson/meson_gxl_clkc.c			optional fdt meson_gxl_clkc \
 arm64/amlogic/if_dwc_meson.c			optional fdt dwc meson_dwc
 arm64/amlogic/meson_gxl_mdio_mux.c		optional fdt meson_mdio_mux
 dev/mii/meson_gxlphy.c				optional fdt miibus meson_gxlphy
+arm64/amlogic/meson_gxl_usb2_phy.c		optional fdt meson_usb2_phy
+arm64/amlogic/meson_gxl_usb_ctrl.c		optional fdt xhci dwc3 meson_usb_ctrl
 
 # Annapurna
 arm/annapurna/alpine/alpine_ccu.c		optional al_ccu fdt

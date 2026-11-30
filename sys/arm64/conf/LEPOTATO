@@ -12,6 +12,13 @@ device		meson_reset		# Amlogic Reset Controller
 device		meson_mdio_mux		# Amlogic GXL internal PHY selector
 device		meson_dwc		# Amlogic Ethernet glue
 device		meson_gxlphy		# Amlogic GXL internal Ethernet PHY
+device		meson_usb2_phy		# Amlogic GXL USB2 PHY
+device		meson_usb_ctrl		# Amlogic GXL USB glue
+device		cuse			# userland device drivers (webcamd)
+device		hconf			# HID config (touchscreens)
+device		hmt			# HID multitouch
+device		hms			# HID mouse
+device		snd_uaudio		# USB audio (camera mic)
 
 # Print straight to the AO UART (debug header) from the very start of
 # the kernel, before any driver attaches.  Remove once boot is stable.
