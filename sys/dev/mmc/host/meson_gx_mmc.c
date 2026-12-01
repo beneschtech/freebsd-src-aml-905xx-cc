@@ -86,6 +86,7 @@
 #include <dev/regulator/regulator.h>
 
 #include "mmcbr_if.h"
+#include "mmc_pwrseq_if.h"
 
 /* Registers */
 #define	SD_EMMC_CLOCK		0x00
@@ -572,6 +573,25 @@ meson_mmc_request(device_t bus, device_t child, struct mmc_request *req)
  * ------------------------------------------------------------------------
  */
 
+/*
+ * Drive the card's power sequence provider, if the DT names one.  The
+ * eMMC module's reset line is held asserted by mmc_pwrseq until this
+ * says "on".  Look the provider up again here in case it attached after
+ * us.
+ */
+static void
+meson_mmc_pwrseq(struct meson_mmc_softc *sc, bool on)
+{
+	phandle_t xref;
+
+	if (sc->helper.mmc_pwrseq == NULL &&
+	    OF_getencprop(ofw_bus_get_node(sc->dev), "mmc-pwrseq", &xref,
+	    sizeof(xref)) > 0)
+		sc->helper.mmc_pwrseq = OF_device_from_xref(xref);
+	if (sc->helper.mmc_pwrseq != NULL)
+		MMC_PWRSEQ_SET_POWER(sc->helper.mmc_pwrseq, on);
+}
+
 static int
 meson_mmc_update_ios(device_t bus, device_t child)
 {
@@ -594,6 +614,7 @@ meson_mmc_update_ios(device_t bus, device_t child)
 		if (sc->vqmmc_on &&
 		    regulator_disable(sc->helper.vqmmc_supply) == 0)
 			sc->vqmmc_on = false;
+		meson_mmc_pwrseq(sc, false);
 		break;
 	case power_up:
 		if (sc->helper.vmmc_supply != NULL && !sc->vmmc_on &&
@@ -602,6 +623,8 @@ meson_mmc_update_ios(device_t bus, device_t child)
 		if (sc->helper.vqmmc_supply != NULL && !sc->vqmmc_on &&
 		    regulator_enable(sc->helper.vqmmc_supply) == 0)
 			sc->vqmmc_on = true;
+		/* eMMC: release the RST_n line (mmc-pwrseq-emmc). */
+		meson_mmc_pwrseq(sc, true);
 		break;
 	case power_on:
 		break;
@@ -1036,13 +1059,18 @@ meson_mmc_attach(device_t dev)
 	mmc_fdt_gpio_setup(dev, node, &sc->helper, meson_mmc_cd_handler);
 
 	/*
-	 * XXX No GPIO driver yet: a cd-gpios property we can't read would
-	 * report "no card" forever.  Assume a card is present instead.
+	 * The controller has no card-detect of its own.  With no cd-gpios
+	 * (the eMMC slot, which the Le Potato DT doesn't mark
+	 * non-removable) or one we can't read, assume a card is present,
+	 * as Linux's meson-gx-mmc does.
 	 */
-	if (sc->helper.cd_pin == NULL && !sc->helper.cd_disabled &&
-	    OF_hasprop(node, "cd-gpios")) {
-		device_printf(dev, "card-detect GPIO unavailable, "
-		    "assuming card present\n");
+	if (sc->helper.cd_pin == NULL && !sc->helper.cd_disabled) {
+		if (OF_hasprop(node, "cd-gpios"))
+			device_printf(dev, "card-detect GPIO unavailable, "
+			    "assuming card present\n");
+		else if (bootverbose)
+			device_printf(dev, "no card detect, assuming card "
+			    "present\n");
 		sc->helper.cd_disabled = true;
 	}
 

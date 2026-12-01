@@ -102,6 +102,7 @@
 #define	HHI_GCLK_MPEG0		0x140	/* peripheral clock gates */
 #define	HHI_GCLK_MPEG1		0x144
 #define	HHI_GCLK_MPEG2		0x148
+#define	HHI_GCLK_AO		0x154	/* always-on domain gates */
 #define	HHI_MPLL_CNTL6		0x294	/* fclk_divN enables */
 
 struct meson_gxl_clkc_softc {
@@ -186,6 +187,7 @@ static struct meson_gate meson_gates[] = {
 	{ CLKID_FCLK_DIV7, "fclk_div7", "fclk_div7_div", HHI_MPLL_CNTL6, 31, true },
 
 	/* Peripheral gates, all clocked from clk81 */
+	{ CLKID_I2C,       "i2c",       "clk81", HHI_GCLK_MPEG0,  9, false },
 	{ CLKID_SD_EMMC_A, "sd_emmc_a", "clk81", HHI_GCLK_MPEG0, 24, false },
 	{ CLKID_SD_EMMC_B, "sd_emmc_b", "clk81", HHI_GCLK_MPEG0, 25, false },
 	{ CLKID_SD_EMMC_C, "sd_emmc_c", "clk81", HHI_GCLK_MPEG0, 26, false },
@@ -197,6 +199,7 @@ static struct meson_gate meson_gates[] = {
 	    false },
 	{ CLKID_USB0_DDR_BRIDGE, "usb0_ddr_bridge", "clk81", HHI_GCLK_MPEG2, 9,
 	    false },
+	{ CLKID_AO_I2C,    "ao_i2c",    "clk81", HHI_GCLK_AO,     4, false },
 };
 
 /*

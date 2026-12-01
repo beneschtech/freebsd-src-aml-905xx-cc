@@ -14,11 +14,23 @@ device		meson_dwc		# Amlogic Ethernet glue
 device		meson_gxlphy		# Amlogic GXL internal Ethernet PHY
 device		meson_usb2_phy		# Amlogic GXL USB2 PHY
 device		meson_usb_ctrl		# Amlogic GXL USB glue
+device		meson_pinctrl		# Amlogic GXL pin mux + GPIO
+device		meson_i2c		# Amlogic Meson I2C
 device		cuse			# userland device drivers (webcamd)
 device		hconf			# HID config (touchscreens)
 device		hmt			# HID multitouch
 device		hms			# HID mouse
 device		snd_uaudio		# USB audio (camera mic)
+device		wlan			# 802.11 stack
+device		wlan_wep
+device		wlan_ccmp		# WPA2 (AES)
+device		wlan_tkip
+device		wlan_amrr
+device		rtwn			# Realtek 8188E/8192E/8812A/8821A...
+device		rtwn_usb
+device		rtwnfw			# all rtwn firmware, built in
+device		run			# Ralink/MediaTek RT2800/RT3070/RT5370
+device		runfw
 
 # Print straight to the AO UART (debug header) from the very start of
 # the kernel, before any driver attaches.  Remove once boot is stable.

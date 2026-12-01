@@ -1,0 +1,30 @@
+/*
+ * Enable the AO I2C controller on the Le Potato (AML-S905X-CC) 40-pin
+ * header: pin 3 = SDA (GPIOAO_5), pin 5 = SCL (GPIOAO_4).
+ *
+ * Self-contained: adds its own pin config node rather than referencing
+ * labels, so it works on a base DTB built without __symbols__.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "amlogic,meson-gxl";
+};
+
+&{/soc/bus@c8100000/pinctrl@14} {
+	i2c_ao_header_pins: i2c-ao-header {
+		mux {
+			groups = "i2c_sck_ao", "i2c_sda_ao";
+			function = "i2c_ao";
+			bias-disable;
+		};
+	};
+};
+
+&{/soc/bus@c8100000/i2c@500} {
+	status = "okay";
+	pinctrl-0 = <&i2c_ao_header_pins>;
+	pinctrl-names = "default";
+	clock-frequency = <100000>;
+};
